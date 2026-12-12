@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (see [docs/SDLC.md](docs/SDLC.md#versioning)).
 Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-12
 
 ### Added
 - Walking skeleton: Django 6.1 project with a custom user model, public landing page, login and logout, and a signed-in dashboard with placeholder cards for the Portfolio, Kitchen and Workshop vaults.
