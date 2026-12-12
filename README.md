@@ -46,7 +46,13 @@ python manage.py createsuperuser
 python manage.py runserver        # http://127.0.0.1:8000
 ```
 
-Run every quality and security gate that CI runs:
+Browser (end-to-end) tests need Chromium once: `playwright install chromium`
+```bash
+scripts/e2e.sh                          # Playwright smoke tests against a live server
+scripts/e2e.sh --headed --slowmo 500    # watch them
+```
+
+Run every quality and security gate that CI runs (including the browser tests):
 ```bash
 scripts/check.sh
 ```

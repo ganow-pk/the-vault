@@ -1,0 +1,33 @@
+[project]
+name = "the-vault"
+version = "0.1.0"
+description = "A private, invite-only home for my portfolio, recipes, and projects, built to show a secure SDLC end to end."
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+# E/W/F: pycodestyle + pyflakes, I: imports, B: bugbear, UP: modern syntax,
+# S: security (bandit rules), DJ: Django, SIM: simplify, N: naming
+select = ["E", "W", "F", "I", "B", "UP", "S", "DJ", "SIM", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+testpaths = ["tests"]
+# The fast suite skips browser tests; run those with scripts/e2e.sh (a later -m wins).
+addopts = "--strict-markers -ra -m 'not e2e' --cov --cov-report=term-missing --cov-fail-under=90"
+markers = ["e2e: browser tests against a live server (tests/e2e, run with scripts/e2e.sh)"]
+
+[tool.coverage.run]
+branch = true
+source = ["config", "accounts", "core"]
+omit = ["*/migrations/*", "config/asgi.py", "config/wsgi.py"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests"]

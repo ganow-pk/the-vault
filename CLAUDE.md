@@ -10,7 +10,8 @@ source .venv/bin/activate
 cp .env.example .env                 # first time only; then generate a DJANGO_SECRET_KEY into it
 python manage.py migrate
 python manage.py runserver
-scripts/check.sh                     # every CI gate, locally: ruff, pytest+coverage, bandit, pip-audit
+scripts/e2e.sh                       # Playwright browser tests (tests/e2e) against a live server
+scripts/check.sh                     # every CI gate, locally: ruff, pytest+coverage, e2e, bandit, pip-audit
 ```
 
 ## Layout
@@ -20,6 +21,7 @@ accounts/       custom User model (invites and memberships land here in v0.3)
 core/           landing, dashboard, healthz
 templates/      server-rendered pages (no inline JS/CSS: the CSP forbids it)
 tests/          pytest-django; settings in config/settings_test.py
+tests/e2e/      Playwright: conftest.py = harness (PK owns pages/ and test_smoke.py)
 requirements/   *.in (edit these) -> *.txt (hash-locked by scripts/lock.sh)
 docs/           SDLC, RELEASING, THREAT_MODEL, ADRs, AI guardrails
 ```
