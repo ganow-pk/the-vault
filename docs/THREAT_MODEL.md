@@ -42,7 +42,7 @@ Status: ✅ in place and tested · 🔜 planned (milestone) · Verification poin
 | T-12 | "I didn't do that" (Repudiation) | Audit log of sign-ins, failures, lockouts, MFA and invite events | Audit log tests | 🔜 v0.2 |
 | T-13 | Account takeover via password reset (Spoofing) | Time-limited single-use reset tokens, same response whether or not the email exists, MFA still required after reset | Reset tests | 🔜 v0.2 |
 | T-14 | Script injection or token theft in CI (Tampering) | Untrusted PR text passed via env vars, `permissions: contents: read` by default, `persist-credentials: false`, CodeQL scans workflows | `.github/workflows/*`, CodeQL `actions` language | ✅ v0.1 |
-| T-15 | Unreviewed change reaches production (Tampering) | Protected branches, required checks, PR-only changes linked to a ticket, signed commits and tags, release branches only into `main` | Branch protection, `PR hygiene` workflow | ✅ v0.1 (signing: 🔜 v0.1) |
+| T-15 | Unreviewed change reaches production (Tampering) | Protected branches, required checks, PR-only changes linked to a ticket, signed commits and tags, release branches only into `main` | Branch protection, `PR hygiene` workflow, **Verified** badge on every commit ([setup](SDLC.md#commit-signing-one-time-per-machine)) | ✅ v0.1 |
 | T-16 | Data loss (Denial of service) | Automated backups and a restore drill on a schedule | Restore drill log | 🔜 v1.0 |
 
 ## Accepted risks and open decisions

@@ -20,7 +20,7 @@ Pick any line of code and you can walk back to the PR that added it, the checks 
 ## 2. Build: the branch
 - Branch from `develop`: `feature/<issue-number>-<short-slug>` (e.g. `feature/12-login-throttling`), or `bugfix/…` for bugs.
 - Write or update the tests with the change. A test should fail without the change.
-- Commits are signed (`Verified` on GitHub) and say what and why.
+- Commits are signed (`Verified` on GitHub) and say what and why. Setup: [Commit signing](#commit-signing-one-time-per-machine).
 - Run `scripts/check.sh` before pushing. It runs the same gates as CI.
 
 ## 3. Verify: the pull request
@@ -62,3 +62,31 @@ See [RELEASING.md](RELEASING.md). Releases are cut from `develop` on a `release/
 | `develop` (default) | PR required, all required checks, no force-push, no deletion |
 
 Repository security settings: Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting, CodeQL.
+
+## Commit signing (one time per machine)
+A signature proves a commit or tag was made by me and hasn't been changed since (threat T-15). GitHub shows it as **Verified**. Commits merged on github.com are signed by GitHub automatically; this setup covers commits and tags made locally. It uses an SSH key, with its passphrase kept in the macOS Keychain.
+
+1. **Create a signing key with a passphrase.** Use a separate key from any login key, so either can be replaced alone.
+   ```bash
+   ssh-keygen -t ed25519 -C "<github-user> git signing" -f ~/.ssh/id_ed25519_signing
+   ```
+2. **Save the passphrase in Keychain and load the key** (in Terminal, because it prompts):
+   ```bash
+   ssh-add --apple-use-keychain ~/.ssh/id_ed25519_signing
+   ```
+   To reload it automatically after a reboot, add this line to `~/.zprofile`: `ssh-add --apple-load-keychain -q 2>/dev/null`
+3. **Tell git to sign everything:**
+   ```bash
+   git config --global gpg.format ssh
+   git config --global user.signingkey ~/.ssh/id_ed25519_signing.pub
+   git config --global commit.gpgsign true
+   git config --global tag.gpgsign true
+   git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
+   printf '%s namespaces="git" %s\n' "$(git config user.email)" "$(cat ~/.ssh/id_ed25519_signing.pub)" > ~/.ssh/allowed_signers
+   ```
+   The commit email must be a verified email on the GitHub account.
+4. **Add the public key to GitHub as a *Signing Key*** (Settings → SSH and GPG keys → New SSH key → Key type: **Signing Key**). Copy it with `pbcopy < ~/.ssh/id_ed25519_signing.pub`. Name it after the device. Never paste the private key (it starts with `-----BEGIN OPENSSH PRIVATE KEY-----`).
+5. **Optional: turn on Vigilant mode** (same settings page), so unsigned commits under my name show as *Unverified*.
+6. **Check:** `git log --show-signature -1` prints `Good "git" signature`. After pushing, the commit shows **Verified** on GitHub.
+
+**Lost or replaced machine:** delete that device's signing key on GitHub, then repeat these steps on the new machine.
