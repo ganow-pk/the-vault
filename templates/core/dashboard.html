@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · The Vault{% endblock %}
+{% block content %}
+<h1>Welcome, <span data-test="username">{{ user.get_username }}</span></h1>
+<div class="cards">
+  {% for vault in vaults %}
+  <article class="card" data-test="vault-card">
+    <h2>{{ vault.name }}</h2>
+    <p>{{ vault.blurb }}</p>
+    <p class="muted">Coming in {{ vault.eta }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

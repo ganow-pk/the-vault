@@ -1,0 +1,75 @@
+name: PR hygiene
+
+# Turns the SDLC rules in docs/SDLC.md into required checks:
+# every change has a ticket, every feature change has a changelog line,
+# and only release/hotfix branches may merge into main.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  linked-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: PR description closes an issue
+        # Untrusted text (the PR body, branch names) is passed through env vars and
+        # never pasted into the script itself: that prevents script injection.
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          case "$HEAD_REF" in
+            release/*|main) echo "Release or back-merge PR: tickets are listed in the release notes."; exit 0 ;;
+          esac
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then echo "Dependabot PR: exempt."; exit 0; fi
+          if printf '%s' "$BODY" | grep -Eiq '\b(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+'; then
+            echo "Linked issue found."
+          else
+            echo "::error::Add 'Closes #<issue>' to the PR description. Every change needs a ticket (docs/SDLC.md)."
+            exit 1
+          fi
+
+  changelog:
+    if: github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: CHANGELOG.md updated (or skip-changelog label)
+        env:
+          SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+          HEAD_REF: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$SKIP" = "true" ] || [ "$HEAD_REF" = "main" ] || [ "$AUTHOR" = "dependabot[bot]" ]; then
+            echo "Exempt."; exit 0
+          fi
+          if git diff --name-only "$BASE_SHA" HEAD | grep -qx 'CHANGELOG.md'; then
+            echo "CHANGELOG.md updated."
+          else
+            echo "::error::Add a line under '## [Unreleased]' in CHANGELOG.md, or label the PR skip-changelog (docs, CI-only changes)."
+            exit 1
+          fi
+
+  release-source:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Only release/* and hotfix/* branches merge into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/v*|hotfix/*) echo "OK: $HEAD_REF";;
+            *) echo "::error::PRs into main must come from release/vX.Y or hotfix/* (docs/RELEASING.md). Got: $HEAD_REF"; exit 1;;
+          esac

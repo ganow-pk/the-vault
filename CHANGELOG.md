@@ -6,3 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it.
 
 ## [Unreleased]
+
+### Added
+- Walking skeleton: Django 6.1 project with a custom user model, public landing page, login and logout, and a signed-in dashboard with placeholder cards for the Portfolio, Kitchen and Workshop vaults.
+- Deny-by-default access: every page needs a login unless it is on the reviewed allowlist in `tests/test_access_control.py`.
+- Security baseline: Argon2 password hashing, 12-character minimum passwords, 8-hour sessions that end when the browser closes, a strict Content Security Policy, HTTPS-only cookies and HSTS by default, and a `/healthz` probe that reveals nothing.
+- Version shown in the footer to signed-in users only.
+- Quality gates, run by `scripts/check.sh` and CI: ruff, pytest with 90% coverage minimum, Django's deploy checklist, Bandit, and pip-audit. Dependencies are locked with hashes.

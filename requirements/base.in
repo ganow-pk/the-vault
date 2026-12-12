@@ -1,0 +1,4 @@
+# Runtime dependencies. Edit this file, then run: scripts/lock.sh
+django>=6.1,<6.2
+django-environ
+argon2-cffi
