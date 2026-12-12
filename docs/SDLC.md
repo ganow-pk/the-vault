@@ -32,6 +32,7 @@ Required checks before merge:
 |---|---|
 | `lint` | ruff lint + formatting (including its security rule set) |
 | `test` | pytest, 90% coverage floor, Django's deploy checklist in production mode, the deny-by-default allowlist, version consistency |
+| `e2e` | Playwright smoke tests in Chromium against a live server; a trace is uploaded when a test fails |
 | `security-scan` | Bandit (static analysis), pip-audit (known vulnerabilities) |
 | `dependency-review` | No new dependency with a known moderate or higher vulnerability |
 | `analyze (python)`, `analyze (actions)` | CodeQL security queries on the code and the workflows |

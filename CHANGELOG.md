@@ -13,3 +13,5 @@ Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it
 - Security baseline: Argon2 password hashing, 12-character minimum passwords, 8-hour sessions that end when the browser closes, a strict Content Security Policy, HTTPS-only cookies and HSTS by default, and a `/healthz` probe that reveals nothing.
 - Version shown in the footer to signed-in users only.
 - Quality gates, run by `scripts/check.sh` and CI: ruff, pytest with 90% coverage minimum, Django's deploy checklist, Bandit, and pip-audit. Dependencies are locked with hashes.
+- Browser smoke tests (Playwright, page objects): the landing page shows the login link, a wrong password shows an error, logging in lands on the dashboard with all three
+  vaults, and logging out returns to the landing page. They run in CI as the `e2e` job.

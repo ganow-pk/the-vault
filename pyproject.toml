@@ -20,7 +20,9 @@ select = ["E", "W", "F", "I", "B", "UP", "S", "DJ", "SIM", "N"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings_test"
 testpaths = ["tests"]
-addopts = "--strict-markers -ra --cov --cov-report=term-missing --cov-fail-under=90"
+# The fast suite skips browser tests; run those with scripts/e2e.sh (a later -m wins).
+addopts = "--strict-markers -ra -m 'not e2e' --cov --cov-report=term-missing --cov-fail-under=90"
+markers = ["e2e: browser tests against a live server (tests/e2e, run with scripts/e2e.sh)"]
 
 [tool.coverage.run]
 branch = true
