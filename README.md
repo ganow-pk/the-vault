@@ -11,7 +11,7 @@ A private, invite-only website with a "vault" for each thing I care about:
 
 It's also a portfolio piece about **how** software should be built: every change is traceable from ticket to PR to automated checks to a signed, versioned release, with security designed in from the first commit.
 
-> **Status:** v0.1 (Foundation) in progress. See the [roadmap](ROADMAP.md).
+> **Status:** v0.1.0 released (Foundation). Next up: v0.2 (Secure access). See the [roadmap](ROADMAP.md).
 
 ## Where to look
 
