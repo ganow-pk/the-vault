@@ -7,3 +7,4 @@ ruff
 bandit
 pip-audit
 pip-tools
+pytest-playwright
