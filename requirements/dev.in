@@ -1,0 +1,9 @@
+# Development and CI tools. Edit this file, then run: scripts/lock.sh
+-c base.txt
+pytest
+pytest-django
+pytest-cov
+ruff
+bandit
+pip-audit
+pip-tools
