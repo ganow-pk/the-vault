@@ -2,15 +2,18 @@
 
 **Last updated:** 2026-12-12 · **develop:** `0.2.0.dev0` · **Latest release:** [v0.1.0](https://github.com/ganow-pk/the-vault/releases/tag/v0.1.0)
 
+> **Decisions are under review.** On 2026-12-12 PK merged this repo's plan with the earlier *PKQA Archive* plan. The project is now **vault-dev** at **pkganow.com**, moving to **Supabase**, built **Tickets box → Portfolio vault → the rest**. The decision log is `HQ/DECISIONS.md` (a draft, kept outside this public repo). **Nothing new gets built until PK approves it**, except the dark-theme hotfix already in progress.
+
 Read this first at the start of every session; update it before the session ends (see [Session checklist](#session-checklist)). GitHub Issues and Milestones are the source of truth for *what*; this file is the source of truth for *where we are* and *how we work*.
 
 ## Now
-- **Doing first:** hotfix **v0.1.1, dark theme** ([#41](https://github.com/ganow-pk/the-vault/issues/41), release [#42](https://github.com/ganow-pk/the-vault/issues/42)). Branch `hotfix/dark-theme` from `main`. Claude writes the CSS; **PK writes the e2e colour check**.
-- **Then:** v0.2: roadmap docs (#43) → **#9 login throttling** → the **Tickets vault** (#44–#48) → release v0.2.0 (#49)
-- **Waiting on PK:** merge the session-log PR (it closes #40) before the hotfix starts
+- **In progress:** hotfix **v0.1.1, dark theme** ([#41](https://github.com/ganow-pk/the-vault/issues/41), release [#42](https://github.com/ganow-pk/the-vault/issues/42)) on `hotfix/dark-theme`. Claude's CSS and version commit is done (local, `14a6ab7`); **PK writes `tests/e2e/test_theme.py`** next, then the PR into `main`.
+- **Then:** **review `HQ/DECISIONS.md`** (7 open questions; the big one is what serves the pages on top of Supabase: keep Django, or a JS front end).
+- **Paused until the review:** #9 and #43–#49 (they assume Django, 5-try lockout, Tickets as a vault). They'll be rewritten or replaced afterwards.
+- **Waiting on PK:** merge this session-log PR (it closes #40)
 
 ## Milestones ([all](https://github.com/ganow-pk/the-vault/milestones))
-Re-cut on 2026-12-12 so version numbers follow build order.
+Re-cut on 2026-12-12 so version numbers follow build order. **They will be re-cut again after the decision review** (Supabase refactor, then the Tickets box, then the Portfolio vault).
 
 | Milestone | Status |
 |---|---|
@@ -25,18 +28,17 @@ Re-cut on 2026-12-12 so version numbers follow build order.
 | v1.0 Launch | Planned (#27–#33) |
 
 ## Next up (in order)
-1. **#41 Dark theme (hotfix)**: black background, white text, 125% size on every page. Then **#42** cuts v0.1.1: signed tag, release, back-merge (PK's first merge conflict: keep develop at 0.2.0.dev0).
-2. **#43 Roadmap docs** for the new milestone numbers.
-3. **#9 Login throttling** (P1): django-axes, 5 failures in 15 min per username+IP locks for 30 min. PK writes the boundary-value browser tests.
-4. **Tickets vault**, a Jira-style kanban with lanes **Backlog | Planning | In progress | Ready for review | QA | Release ready | Done**:
-   #44 board with seven lanes → #45 create/edit → #46 move + history (no-JS fallback) → #47 drag-and-drop → #48 PK's e2e tests.
-   Decided: own tickets (no GitHub sync), free movement with every move logged, drag-and-drop with a no-JS fallback.
-5. **#49 Release v0.2.0**.
+1. **Finish hotfix v0.1.1:** PK's colour test, the PR into `main` (merge commit), a signed tag, the GitHub Release, and the back-merge into `develop` (PK's first merge conflict: keep develop at 0.2.0.dev0). Tickets #41 and #42.
+2. **Review `HQ/DECISIONS.md`** and answer its open questions.
+3. **Platform:** write a new ADR (Supabase, superseding ADR 0001 Django) and the Django → Supabase refactor tickets; re-cut the milestones; rewrite #9 (3 tries → 30-min lockout) and the session settings (7 days on a trusted device).
+4. **Tickets box:** the seven-lane kanban (Backlog | Planning | In progress | Ready for review | QA | Release ready | Done) as a **sensitive box behind an emailed code**. Needs email sending from pkganow.com.
+5. **Portfolio vault:** Testing portfolio and Projects boxes; first invite to a recruiter.
+6. **Then the rest:** login security, invites and access requests (after login), Workshop, Cooking, other collections, launch.
 
 **Ideas (not ticketed yet):** WIP limits per lane, labels and filters, Jira-style horizontal swimlanes, importing GitHub issues into the board, read-only guest access to a board (with v0.4 invites).
 
 ## Done log
-- **2026-12-12:** Repo created, public. Plan: 33 tickets, 7 milestones, ROADMAP, threat model, ADRs 0001–0003. Walking skeleton + CI gates (#34). Branch protection and GitHub security features (#3). SSH commit signing on PK's Mac (#35). Playwright e2e harness + **PK's smoke tests** (#36); `e2e` made a required check. **Released v0.1.0:** release PR #37, signed tag, GitHub Release, back-merge #38, bump to 0.2.0.dev0 #39. Milestone v0.1 closed. Then: session log (#40); milestones re-cut for a **dark-theme hotfix (v0.1.1)** and the **Tickets vault** (kanban, in v0.2); tickets #41–#49 filed.
+- **2026-12-12:** Repo created, public. Plan: 33 tickets, 7 milestones, ROADMAP, threat model, ADRs 0001–0003. Walking skeleton + CI gates (#34). Branch protection and GitHub security features (#3). SSH commit signing on PK's Mac (#35). Playwright e2e harness + **PK's smoke tests** (#36); `e2e` made a required check. **Released v0.1.0:** release PR #37, signed tag, GitHub Release, back-merge #38, bump to 0.2.0.dev0 #39. Milestone v0.1 closed. Then: session log (#40); milestones re-cut for a **dark-theme hotfix (v0.1.1)** and the **Tickets vault** (kanban, in v0.2); tickets #41–#49 filed. Then **decision merge**: PK chose Supabase, the name vault-dev and the domain pkganow.com, the vault (a person's door) + box (subject) model, Tickets → Portfolio first, invite requests after login, 3 tries → 30-min lockout, 7-day trusted sessions, work tickets as an emailed-code sensitive box, and pure black/white for now. Recorded in `HQ/DECISIONS.md` (draft) for review.
 
 ## How we work
 - **Every change** follows [docs/SDLC.md](docs/SDLC.md): ticket → `feature/<n>-<slug>` → PR with `Closes #n` and a CHANGELOG line → all required checks green → **PK reviews and merges**. Squash into `develop`; merge commits for releases and back-merges ([docs/RELEASING.md](docs/RELEASING.md)).
