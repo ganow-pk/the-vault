@@ -1,6 +1,6 @@
 [project]
 name = "the-vault"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "A private, invite-only home for my portfolio, recipes, and projects, built to show a secure SDLC end to end."
 requires-python = ">=3.13"
 

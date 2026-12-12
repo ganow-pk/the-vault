@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (see [docs/SDLC.md](docs/SDLC.md#versioning)).
 Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it.
 
+## [Unreleased]
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
