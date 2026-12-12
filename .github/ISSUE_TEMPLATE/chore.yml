@@ -1,0 +1,18 @@
+name: Chore / tech or security task
+description: Infrastructure, CI, hardening, docs, or upgrade work with no new user-facing feature
+labels: ["type: chore"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      placeholder: |
+        - [ ]
+    validations:
+      required: true

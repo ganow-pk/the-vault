@@ -1,0 +1,41 @@
+name: Bug report
+description: Something works differently than it should (not a security vulnerability)
+labels: ["type: bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the footer when signed in, e.g. v0.2.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include screenshots or logs, with any personal data removed.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["S1 - blocks use / data loss", "S2 - major, has workaround", "S3 - minor", "S4 - cosmetic"]
+    validations:
+      required: true
