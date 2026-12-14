@@ -17,9 +17,12 @@ Flow: `feature/*` --PR--> `develop` --> `release/vX.Y` --PR--> `main` --> signed
 7. Create the GitHub Release from the tag, pasting that version's CHANGELOG section as the notes.
 8. Open a PR `main` → `develop` and merge it with **Create a merge commit**.
 9. On a new branch from `develop`, bump to the next version (`X.(Y+1).0.dev0`), add a fresh `## [Unreleased]` section, and open a PR (label `skip-changelog`).
-10. Close the milestone and delete the `release/vX.Y` branch.
+10. **Close the milestone's tickets by hand** (with a comment linking the release). GitHub only auto-closes issues from PRs into the default branch (`develop`), so `Closes #N` in a PR into `main` does nothing. Learned with #41.
+11. Close the milestone and delete the `release/vX.Y` branch.
 
 From v1.0, step 7 also deploys: a published release triggers the production deploy, and the footer shows the new version.
 
 ## Hotfix
-Branch `hotfix/<slug>` from `main`, fix it with a test, set the patch version (`X.Y.Z+1`) and a CHANGELOG entry, PR into `main` (merge commit), signed tag, Release, then steps 8–9.
+Branch `hotfix/<slug>` from `main`, fix it with a test, set the patch version (`X.Y.Z+1`) and a CHANGELOG entry, PR into `main` (merge commit), signed tag, Release, then steps 8–9, and **close the ticket by hand** (step 10): a hotfix PR into `main` doesn't auto-close it.
+
+**Back-merge conflicts are expected after a hotfix:** `main` and `develop` both changed the version line (and the CHANGELOG). Resolve on a `backmerge/vX.Y.Z` branch: keep develop's `.dev0` version, and order the CHANGELOG `[Unreleased]`, then the hotfix section, then older releases. Run `scripts/check.sh` before pushing (it caught a stray blank line in v0.1.1).

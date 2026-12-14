@@ -12,6 +12,9 @@ Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it
 - Django's own least-privilege database login (`manage.py create_app_role`, password hashed locally with SCRAM) and Row Level Security switched on for every table after each migration, with `check --database default` failing if any table lacks it (#52).
 - The test suite can never touch the real database: test settings ignore `DATABASE_URL`, with tests that prove it. Tests run on PostgreSQL 17: locally (Homebrew) and in CI (a throwaway container).
 
+### Changed
+- Dashboard placeholder cards follow the approved plan: Portfolio (coming in v0.5), Cooking (v0.8, was "Kitchen") and Projects (v0.7, was "Workshop") (#43).
+
 ## [0.1.1] - 2026-12-14
 
 ### Changed

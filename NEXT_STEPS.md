@@ -7,7 +7,7 @@
 Read this first at the start of every session; update it before the session ends (see [Session checklist](#session-checklist)). GitHub Issues and Milestones are the source of truth for *what*; this file is the source of truth for *where we are* and *how we work*.
 
 ## Now
-- **Milestone:** v0.2 Move to Supabase. #51 (ADR 0004) is done; **#52 (move the database and storage) has its PR open**, ready for PK's review.
+- **Milestone:** v0.2 Move to Supabase. ✅ #40, #51, #52 (merged in PR #63). **#43 roadmap docs: PR open.** Then **#49: PK cuts release v0.2.0.**
 - **On Supabase (project `vault-dev`, region `us-east-2`, East US / Ohio):** Data API **off**; Django logs in as **`vault_app`** (least privilege); 10 tables migrated, **RLS on every one**, 0 privileges for the public roles; private Storage bucket `vault-uploads`.
 - **On PK's Mac:** PostgreSQL 17 (Homebrew) for the tests; `.env` holds `DATABASE_URL` (vault_app) and `DJANGO_TEST_DATABASE_URL` (local). The `postgres` admin password lives only in Apple Passwords.
 - **PK to-do:** copy the recovery codes (Supabase, GitHub, Porkbun) to the encrypted USB once it arrives (due 2026-12-15).
@@ -19,7 +19,7 @@ Re-cut 2026-12-12 to the approved build order.
 |---|---|
 | v0.1 Foundation | ✅ Released **v0.1.0** on 2026-12-12 (#1–#6) |
 | v0.1.1 Hotfix: dark theme | ✅ Released **v0.1.1** on 2026-12-14 (#41, #42) |
-| v0.2 Move to Supabase | 🔨 ✅ #40 session log, ✅ #51 ADR 0004, #52 move DB + storage (PR open), #43 roadmap docs, #49 release |
+| v0.2 Move to Supabase | 🔨 ✅ #40 session log, ✅ #51 ADR 0004, ✅ #52 move DB + storage, #43 roadmap docs (PR open), #49 release |
 | v0.3 Vaults, boxes and emailed codes | #13 vaults + boxes, #15 per-box access, #53 sensitive-box codes, #54 email from pkganow.com, #16 access test matrix, #57 release |
 | v0.4 Tickets box | #44 board with seven lanes, #45 create/edit, #46 move + history, #47 drag-and-drop, #48 PK's e2e tests, #58 release |
 | v0.5 Portfolio vault | #25 case studies, #26 documents, #14 invites, #59 release |
@@ -29,18 +29,17 @@ Re-cut 2026-12-12 to the approved build order.
 | v1.0 Launch | #27 app host, #28 deploys, #29 ZAP, #30 backups, #31 monitoring, #32 hardening, #33 Django 6.2 LTS |
 
 ## Next up (in order)
-1. **Merge #52's PR**, after the first CI run against the throwaway Postgres container.
-2. **#43 Roadmap docs** for the approved plan. Also add to docs/RELEASING.md: *close tickets by hand after hotfix and release PRs*, because PRs into `main` don't auto-close issues (only PRs into the default branch, `develop`, do). This came up with #41.
-3. **#49 Release v0.2.0.**
-4. **v0.3 Vaults, boxes and emailed codes:** the vault + box model (#13), per-box access (#15), email from pkganow.com (#54, PK sets the DNS records), sensitive-box codes (#53), the access test matrix (#16).
-5. **v0.4 Tickets box** (#44–#48), then **v0.5 Portfolio vault** (#25, #26, #14). Then v0.6 login security, v0.7 Projects box, v0.8 Cooking box, v1.0 launch.
+1. **Merge #43's PR** (roadmap docs: new milestone numbers everywhere, threat-model statuses plus T-20 for emailed codes, ADR 0002 marked partly superseded, and the release checklist now says to close tickets by hand after PRs into `main`).
+2. **#49 Release v0.2.0** (PK): the release checklist in docs/RELEASING.md, including the new step 10.
+3. **v0.3 Vaults, boxes and emailed codes:** the vault + box model (#13), per-box access (#15), email from pkganow.com (#54, PK sets the DNS records), sensitive-box codes (#53), the access test matrix (#16).
+4. **v0.4 Tickets box** (#44–#48), then **v0.5 Portfolio vault** (#25, #26, #14). Then v0.6 login security, v0.7 Projects box, v0.8 Cooking box, v1.0 launch.
 
 **Heads-up:** the first real recruiter invite (v0.5) needs the site to be **live**, which needs the app host and deploys (#27, #28) and the login-security work (v0.6). Either invite after v1.0, or pull a small "go live" step forward after v0.5. To decide when we get there.
 
 **Ideas (not ticketed yet):** WIP limits per lane, labels and filters, Jira-style horizontal swimlanes, importing GitHub issues into the board, read-only guest access to a board (with v0.4 invites).
 
 ## Done log
-- **2026-12-14:** Merged the session log (#50) and ADR 0004 (#60); learned "Update branch" (a PR falls behind when another merges first). **Released v0.1.1** (dark-theme hotfix): PK's colour test (with a URL guard against false passes), hotfix PR #61 into `main`, signed tag, release page. **PK's first merge conflict**, resolved by hand in the back-merge (#62); the local gate caught a stray blank line before CI did. **Supabase connected and locked down** (#52): session pooler over SSL, Data API off, `vault_app` login created with `create_app_role` (SCRAM-hashed locally), tables migrated with RLS on every one, private bucket created; tests fenced off from the real database; local PostgreSQL 17 for tests. Lesson: a check script once printed part of a password that broke URL parsing. The password was reset, and checks now print nothing unless the string parses.
+- **2026-12-14:** Merged the session log (#50) and ADR 0004 (#60); learned "Update branch" (a PR falls behind when another merges first). **Released v0.1.1** (dark-theme hotfix): PK's colour test (with a URL guard against false passes), hotfix PR #61 into `main`, signed tag, release page. **PK's first merge conflict**, resolved by hand in the back-merge (#62); the local gate caught a stray blank line before CI did. **Supabase connected and locked down** (#52): session pooler over SSL, Data API off, `vault_app` login created with `create_app_role` (SCRAM-hashed locally), tables migrated with RLS on every one, private bucket created; tests fenced off from the real database; local PostgreSQL 17 for tests. Lesson: a check script once printed part of a password that broke URL parsing. The password was reset, and checks now print nothing unless the string parses. Merged #63 (CI's own Postgres gave the same result as local: 47 passed, 95.13%); #43 roadmap docs PR opened.
 - **2026-12-12:** Repo created, public. Plan: 33 tickets, 7 milestones, ROADMAP, threat model, ADRs 0001–0003. Walking skeleton + CI gates (#34). Branch protection and GitHub security features (#3). SSH commit signing on PK's Mac (#35). Playwright e2e harness + **PK's smoke tests** (#36); `e2e` made a required check. **Released v0.1.0:** release PR #37, signed tag, GitHub Release, back-merge #38, bump to 0.2.0.dev0 #39. Milestone v0.1 closed. Then: session log (#40); milestones re-cut for a **dark-theme hotfix (v0.1.1)** and the **Tickets vault** (kanban, in v0.2); tickets #41–#49 filed. Then **decision merge**: PK chose Supabase, the name vault-dev and the domain pkganow.com, the vault (a person's door) + box (subject) model, Tickets → Portfolio first, invite requests after login, 3 tries → 30-min lockout, 7-day trusted sessions, work tickets as an emailed-code sensitive box, and pure black/white for now. PK reviewed and **approved** it the same day: Django on Supabase; the site name is The Vault; per-box access with emailed codes only for sensitive boxes; move to Supabase before the Tickets box; a "Remember this device" checkbox. The decision log moved to a private planning repo; ADR 0004 written (#60); paused tickets edited in place, new tickets #51–#59, milestones re-cut.
 
 ## How we work
