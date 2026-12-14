@@ -6,12 +6,12 @@
 A private, invite-only website with a "vault" for each thing I care about:
 
 - **Portfolio**: my QA work, shareable read-only with people I invite.
-- **Kitchen**: recipes, the changes I make, and a log of every time I cook them.
+- **Cooking**: recipes, the changes I make, and a log of every time I cook them.
 - **Workshop**: my projects, each with a definition of done and a limit on how many can be active at once, so they actually get finished.
 
 It's also a portfolio piece about **how** software should be built: every change is traceable from ticket to PR to automated checks to a signed, versioned release, with security designed in from the first commit.
 
-> **Status:** v0.1.0 released (Foundation). Next up: v0.2 (Secure access). See the [roadmap](ROADMAP.md).
+> **Status:** v0.1.1 released. v0.2 (Move to Supabase) is almost done; next is v0.3 (vaults, boxes and emailed codes). See the [roadmap](ROADMAP.md) and [where we are now](NEXT_STEPS.md).
 
 ## Where to look
 

@@ -31,7 +31,7 @@ scripts/check.sh                     # every CI gate, locally: ruff, pytest+cove
 ## Layout
 ```
 config/         settings (env-driven, safe defaults), urls, version (__init__.py)
-accounts/       custom User model (invites and memberships land here in v0.3)
+accounts/       custom User model (vaults, boxes and box access arrive in v0.3; invites in v0.5)
 core/           landing, dashboard, healthz; db_security.py (RLS hook + check), create_app_role command
 templates/      server-rendered pages (no inline JS/CSS: the CSP forbids it)
 tests/          pytest-django; settings in config/settings_test.py

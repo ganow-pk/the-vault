@@ -1,6 +1,6 @@
 # 0002. Invite-only access, deny by default, per-vault read-only guests
 
-- **Status:** Accepted
+- **Status:** Accepted; **partly superseded** by ADR 0006 (planned, #13). Deny by default and invite-only still stand. The *per-vault read-only guest* model is replaced by **vaults (a person's door) holding boxes, granted box by box**, and logged-in people may **request** more access (#56). See the decision log approved on 2026-12-12.
 - **Date:** 2026-12-12
 
 ## Context
