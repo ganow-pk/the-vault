@@ -7,6 +7,8 @@ Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 - PostgreSQL support for Supabase (ADR 0004, #52): the psycopg driver; connections to PostgreSQL are encrypted (`sslmode=require`) unless explicitly overridden; `DATABASE_URL` documented in `.env.example`.
 - Django's own least-privilege database login (`manage.py create_app_role`, password hashed locally with SCRAM) and Row Level Security switched on for every table after each migration, with `check --database default` failing if any table lacks it (#52).
