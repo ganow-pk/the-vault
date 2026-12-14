@@ -1,4 +1,6 @@
 # Runtime dependencies. Edit this file, then run: scripts/lock.sh
+# psycopg: PostgreSQL driver (Supabase Postgres, ADR 0004)
 django>=6.1,<6.2
 django-environ
 argon2-cffi
+psycopg[binary]

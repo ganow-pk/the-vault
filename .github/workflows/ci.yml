@@ -39,6 +39,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The unit tests run against real PostgreSQL (what Supabase runs, ADR 0004), in a
+    # throwaway container that only exists for this job. Never the real Supabase project.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: vault
+          POSTGRES_PASSWORD: ci-only-throwaway # not a secret: the container dies with the job
+          POSTGRES_DB: vault
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vault"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_TEST_DATABASE_URL: postgres://vault:ci-only-throwaway@localhost:5432/vault
+      DJANGO_TEST_DATABASE_SSLMODE: disable # the CI container has no TLS; production keeps "require"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

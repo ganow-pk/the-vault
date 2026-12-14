@@ -66,6 +66,21 @@ def test_local_env_file_cannot_weaken_production_mode(tmp_path):
     assert _setting("s.DEBUG") == "False"
 
 
+def test_postgres_connections_require_ssl_by_default():
+    """A Supabase (PostgreSQL) DATABASE_URL gets sslmode=require unless explicitly overridden."""
+    url = "postgres://app:not-a-real-password@db.example.com:5432/app"
+    code = "s.DATABASES['default']['ENGINE'], s.DATABASES['default']['OPTIONS']['sslmode']"
+    result = _manage(
+        "shell",
+        "--no-imports",
+        "-c",
+        f"from django.conf import settings as s; print({code})",
+        env_overrides={"DATABASE_URL": url},
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip().splitlines()[-1] == "django.db.backends.postgresql require"
+
+
 def test_app_refuses_to_start_without_a_secret_key():
     result = _manage("check", drop=("DJANGO_SECRET_KEY",))
     assert result.returncode != 0

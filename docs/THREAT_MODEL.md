@@ -21,7 +21,7 @@ A living document, updated in the same PR as any change that adds a new kind of 
 - **Me, on a bad day**: a misconfiguration, a leaked secret, or an unreviewed AI-drafted change.
 
 ## Trust boundaries
-Browser ↔ app (HTTPS) · app ↔ database · app ↔ file storage (v0.5) · GitHub ↔ CI runners ↔ hosting (v1.0) · app ↔ email provider (v0.2)
+Browser ↔ app (HTTPS) · **app ↔ Supabase** (PostgreSQL + Storage, over SSL through the session pooler; ADR 0004) · GitHub ↔ CI runners ↔ hosting (v1.0) · app ↔ email provider (v0.3)
 
 ## Threats and mitigations
 Status: ✅ in place and tested · 🔜 planned (milestone) · Verification points at the test or control that proves it.
@@ -44,6 +44,9 @@ Status: ✅ in place and tested · 🔜 planned (milestone) · Verification poin
 | T-14 | Script injection or token theft in CI (Tampering) | Untrusted PR text passed via env vars, `permissions: contents: read` by default, `persist-credentials: false`, CodeQL scans workflows | `.github/workflows/*`, CodeQL `actions` language | ✅ v0.1 |
 | T-15 | Unreviewed change reaches production (Tampering) | Protected branches, required checks, PR-only changes linked to a ticket, signed commits and tags, release branches only into `main` | Branch protection, `PR hygiene` workflow, **Verified** badge on every commit ([setup](SDLC.md#commit-signing-one-time-per-machine)) | ✅ v0.1 |
 | T-16 | Data loss (Denial of service) | Automated backups and a restore drill on a schedule | Restore drill log | 🔜 v1.0 |
+| T-17 | Data read or changed through Supabase's Data API, bypassing Django (Info disclosure / Tampering) | Three locks: the Data API is **off**; Django's own role creates the tables, so Supabase's public roles (`anon`, `authenticated`) get **no privileges**; **RLS on every table** with no policies for those roles | `test_every_table_has_rls_after_migrate`, `check --database default` (vault.E001), verified on Supabase 2026-12-14: 10 tables, RLS on all, 0 grants to public roles | ✅ v0.2 |
+| T-18 | Stolen or over-powerful database credentials (Elevation of privilege) | Django logs in as **`vault_app`**: no superuser, no create-role, no bypass-RLS. Its password is hashed locally (SCRAM-SHA-256) by `create_app_role`, so only the hash reaches the server. The `postgres` admin password lives only in the password manager, not in `.env`. SSL required. | `test_create_app_role_stores_only_a_scram_hash_and_least_privilege`, `test_postgres_connections_require_ssl_by_default` | ✅ v0.2 |
+| T-19 | Tests wipe or pollute real data (Tampering / Denial of service) | The test runner creates and deletes databases, so test settings **never** follow `DATABASE_URL`; they use local/CI PostgreSQL or SQLite | `tests/test_database_isolation.py` (mutation-checked) | ✅ v0.2 |
 
 ## Accepted risks and open decisions
 - **HSTS preload** (`security.W021` silenced): preloading commits the domain to HTTPS for a long time. Decided at launch, when the domain is final (v1.0).
