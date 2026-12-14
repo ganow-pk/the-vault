@@ -18,6 +18,7 @@ It's also a portfolio piece about **how** software should be built: every change
 | To see | Look at |
 |---|---|
 | The plan, milestone by milestone | [ROADMAP.md](ROADMAP.md), [Milestones](../../milestones) |
+| Where the work stands right now, and what's next | [NEXT_STEPS.md](NEXT_STEPS.md) |
 | Tickets with acceptance criteria and security considerations | [Issues](../../issues), [issue templates](.github/ISSUE_TEMPLATE) |
 | The development process: branches, PR gates, Definition of Done, versioning | [docs/SDLC.md](docs/SDLC.md) |
 | Every change as a reviewed PR with green checks | [Pull requests](../../pulls?q=is%3Apr) |
