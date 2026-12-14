@@ -4,6 +4,8 @@ Flow: `feature/*` --PR--> `develop` --> `release/vX.Y` --PR--> `main` --> signed
 `hotfix/*` branches PR straight into `main` and get a patch version.
 
 ## Checklist
+> **Doing a release?** Work from [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md): every command ready to copy, what to expect, which button to press, and a box to tick for each step. Before each release it's filled in and put into the release ticket, so you tick the boxes on GitHub. The list below is the short version.
+
 1. Every ticket in the milestone is closed or moved to the next one, and `develop` is green.
 2. Cut the branch: `git switch develop && git pull && git switch -c release/vX.Y`.
 3. On the release branch (one commit, "Release vX.Y.Z"):
