@@ -4,6 +4,12 @@ Private, invite-only Django site with vaults for my portfolio, recipes, and proj
 
 Shared HQ rules apply here too. This file holds only what is specific to this repo.
 
+## Start and end of every session
+- **Start:** read `NEXT_STEPS.md` (where we are, what's next, how PK and Claude work together) and run `git switch develop && git pull`. Then check open PRs with `gh pr list`.
+- **End:** update `NEXT_STEPS.md` (Now, Next up, Done log) in the current ticket's PR, or push it to the ticket branch. Work that lives only on the laptop can get lost.
+- PK is relearning Playwright and git flow. Explain in plain, step-by-step English, let PK write the tests, and have every new test broken on purpose once.
+- When PK types a bare command (e.g. `git pull`), run exactly that command and explain the result.
+
 ## Run it
 ```bash
 source .venv/bin/activate
