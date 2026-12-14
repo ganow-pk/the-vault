@@ -11,18 +11,18 @@ from django.views.decorators.http import require_GET
 VAULTS = [
     {
         "name": "Portfolio",
-        "blurb": "Work I'm proud of, shareable with invited guests.",
-        "eta": "v0.6",
-    },
-    {
-        "name": "Kitchen",
-        "blurb": "Recipes, tweaks, and a log of every time I cook them.",
+        "blurb": "Work I'm proud of, for recruiters I invite.",
         "eta": "v0.5",
     },
     {
-        "name": "Workshop",
+        "name": "Cooking",
+        "blurb": "Recipes, tweaks, and a log of every time I cook them.",
+        "eta": "v0.8",
+    },
+    {
+        "name": "Projects",
         "blurb": "Projects with a definition of done, so they get finished.",
-        "eta": "v0.4",
+        "eta": "v0.7",
     },
 ]
 

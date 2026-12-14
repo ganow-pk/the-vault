@@ -6,6 +6,9 @@ New ADRs copy [0000-template.md](0000-template.md) and take the next number. An 
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](0001-django.md) | Build on Django 6.1, upgrade to 6.2 LTS when it ships | Accepted |
-| [0002](0002-invite-only-deny-by-default.md) | Invite-only access, deny by default, per-vault read-only guests | Accepted |
+| [0002](0002-invite-only-deny-by-default.md) | Invite-only access, deny by default, per-vault read-only guests | Accepted; partly superseded by 0006 (vaults and boxes) |
 | [0003](0003-git-flow-and-semver.md) | Git flow, SemVer, and how PRs are merged | Accepted |
-| 0004 | Hosting and database for production | Planned for v1.0 |
+| [0004](0004-django-on-supabase.md) | Django on Supabase: Supabase hosts the database and file storage; Data API off, RLS on | Accepted |
+| 0005 | Kanban board for the Tickets box: own tickets, free movement with every move logged, drag-and-drop with a no-JS fallback | Planned (#44) |
+| 0006 | Vaults and boxes: a person's door holding boxes, per-box access, emailed codes for sensitive boxes (supersedes the per-vault part of 0002) | Planned (#13) |
+| 0007 | Where Django runs in production (app host) | Planned (#27) |

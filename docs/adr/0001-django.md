@@ -9,7 +9,7 @@ The site is security-first: login, MFA, sessions, permissions, and private data.
 Options considered: Django; FastAPI with a separate frontend; Next.js (TypeScript).
 
 ## Decision
-Use **Django**. Its authentication, Argon2 password hashing, CSRF protection, session security, migrations, and admin are mature and well reviewed. Django 6.x adds built-in Content Security Policy support and deny-by-default `LoginRequiredMiddleware`, which this design relies on. MFA and passkeys come from django-allauth (v0.2), not custom code.
+Use **Django**. Its authentication, Argon2 password hashing, CSRF protection, session security, migrations, and admin are mature and well reviewed. Django 6.x adds built-in Content Security Policy support and deny-by-default `LoginRequiredMiddleware`, which this design relies on. MFA and passkeys come from django-allauth (v0.6), not custom code.
 
 Use **Django 6.1** (current release). Upgrade to **Django 6.2 LTS** when it is released (planned April 2027), tracked as a ticket in the v1.0 milestone. 6.1 receives security fixes until about December 2027, so there is time.
 
