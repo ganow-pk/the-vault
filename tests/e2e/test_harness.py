@@ -40,3 +40,13 @@ def test_users_created_in_a_test_are_visible_to_the_live_server(page, e2e_user):
     )
     assert response.status == 302
     assert response.headers["location"] == "/dashboard/"
+
+
+def test_e2e_vault_fixture_is_visible_to_the_live_server(page, e2e_user, e2e_vault):
+    """The made-up vault exists for the server: logged in, the test user gets its page."""
+    page.goto("/accounts/login/")
+    page.get_by_label("Username").fill(e2e_user.username)
+    page.get_by_label("Password").fill(E2E_PASSWORD)
+    page.get_by_test_id("login-submit").click()
+    response = page.goto(f"/vaults/{e2e_vault['vault'].slug}/")
+    assert response.status == 200

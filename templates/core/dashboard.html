@@ -5,10 +5,11 @@
 <div class="cards">
   {% for vault in vaults %}
   <article class="card" data-test="vault-card">
-    <h2>{{ vault.name }}</h2>
-    <p>{{ vault.blurb }}</p>
-    <p class="muted">Coming in {{ vault.eta }}</p>
+    <h2><a href="{% url 'vaults:vault' vault.slug %}">{{ vault.name }}</a></h2>
+    {% if vault.description %}<p>{{ vault.description }}</p>{% endif %}
   </article>
+  {% empty %}
+  <p data-test="no-vaults">No vaults have been shared with you yet.</p>
   {% endfor %}
 </div>
 {% endblock %}

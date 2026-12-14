@@ -7,8 +7,12 @@
 Read this first at the start of every session; update it before the session ends (see [Session checklist](#session-checklist)). GitHub Issues and Milestones are the source of truth for *what*; this file is the source of truth for *where we are* and *how we work*.
 
 ## Now
-- **Milestone:** v0.3 Vaults, boxes and emailed codes (just starting). v0.2 Move to Supabase was **released as v0.2.0** and its milestone closed (11/11).
-- **Open:** #70, release checklist fixes from v0.2.0 (PR open).
+- **Milestone:** v0.3 Vaults, boxes and emailed codes. v0.2.0 is released.
+- **In progress: #13 Vaults and boxes** on branch `feature/13-vaults-and-boxes` (pushed, no PR yet).
+  - Claude's part is committed: models, the scoped access helper, vault/box pages, the dashboard showing your doors, `load_vaults`, 26 unit tests, ADR 0006, the threat model, the CHANGELOG, and the `e2e_vault` fixture.
+  - **Resume here: PK's Part 1.** In `tests/e2e/test_smoke.py`, rename `test_login_lands_on_the_dashboard_with_three_vaults` to `test_login_lands_on_the_dashboard_with_my_vault`, add the `e2e_vault` fixture, and expect **1** vault card containing the vault's name. This is a requirement change, not a heal. Break it once.
+  - **Then PK's Part 2:** `tests/e2e/test_vaults.py` plus a `VaultPage` page object. Only the ticked boxes show (2), Test garden is absent, and a hidden box URL gives the same 404 as a made-up one.
+  - Then the PR for #13, and PK merges.
 - **On Supabase (project `vault-dev`, region `us-east-2`, East US / Ohio):** Data API **off**; Django logs in as **`vault_app`** (least privilege); 10 tables migrated, **RLS on every one**, 0 privileges for the public roles; private Storage bucket `vault-uploads`.
 - **On PK's Mac:** PostgreSQL 17 (Homebrew) for the tests; `.env` holds `DATABASE_URL` (vault_app) and `DJANGO_TEST_DATABASE_URL` (local). The `postgres` admin password lives only in Apple Passwords.
 - **PK to-do:** copy the recovery codes (Supabase, GitHub, Porkbun) to the encrypted USB once it arrives (due 2026-12-15).

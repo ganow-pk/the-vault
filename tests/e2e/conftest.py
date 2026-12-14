@@ -59,3 +59,28 @@ def e2e_user(transactional_db, django_user_model):
     Returns the user; the password is E2E_PASSWORD.
     """
     return django_user_model.objects.create_user(username="e2e-owner", password=E2E_PASSWORD)
+
+
+@pytest.fixture
+def e2e_vault(e2e_user):
+    """A made-up vault for browser tests (#13): three boxes, two of them ticked for e2e_user.
+
+    Returns a dict with the vault and the three boxes, so tests can build URLs and
+    expected names from it:
+      e2e_vault["vault"]          Vault "Test vault" (slug "test-vault")
+      e2e_vault["ticked"]         [Box "Test recipes", Box "Test tickets" (sensitive)]
+      e2e_vault["hidden"]         Box "Test garden": in the vault but NOT ticked
+    """
+    from vaults.models import Box, BoxAccess, Vault, VaultBox
+
+    vault = Vault.objects.create(name="Test vault", slug="test-vault")
+    recipes = Box.objects.create(name="Test recipes", slug="test-recipes", kind="cooking")
+    tickets = Box.objects.create(
+        name="Test tickets", slug="test-tickets", kind="tickets", sensitive=True
+    )
+    garden = Box.objects.create(name="Test garden", slug="test-garden", kind="collection")
+    for position, box in enumerate([recipes, tickets, garden]):
+        entry = VaultBox.objects.create(vault=vault, box=box, position=position)
+        if box is not garden:
+            BoxAccess.objects.create(user=e2e_user, entry=entry)
+    return {"vault": vault, "ticked": [recipes, tickets], "hidden": garden}
