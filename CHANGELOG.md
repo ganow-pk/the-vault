@@ -7,6 +7,12 @@ Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-14
+
+### Changed
+- Dark theme on every page: black background, white text, and everything sized at 125%, so the site is comfortable to read. Links, buttons, muted text, field borders and error
+  messages keep WCAG AA contrast on black (#41).
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
