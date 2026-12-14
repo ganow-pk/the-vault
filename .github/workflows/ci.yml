@@ -54,7 +54,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_TEST_DATABASE_URL: postgres://vault:ci-only-throwaway@localhost:5432/vault
-      DJANGO_DATABASE_SSLMODE: disable # the CI container has no TLS; production keeps "require"
+      DJANGO_TEST_DATABASE_SSLMODE: disable # the CI container has no TLS; production keeps "require"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
