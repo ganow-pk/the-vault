@@ -78,8 +78,17 @@ TEMPLATES = [
 ]
 
 # --- Database ---------------------------------------------------------------
-# SQLite for local work; production uses DATABASE_URL (PostgreSQL), decided in v1.0.
+# PostgreSQL on Supabase via DATABASE_URL (ADR 0004); SQLite when it isn't set.
+# The URL holds the database password, so it only ever lives in .env or a secret store.
 DATABASES = {"default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    # Encrypted connections only. "require" is the safe default; the only override is
+    # CI's throwaway local Postgres container, which has no TLS (DJANGO_DATABASE_SSLMODE).
+    DATABASES["default"].setdefault("OPTIONS", {})["sslmode"] = env.str(
+        "DJANGO_DATABASE_SSLMODE", default="require"
+    )
+    DATABASES["default"]["CONN_MAX_AGE"] = 60  # reuse connections briefly
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True  # drop stale ones before use
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Authentication ---------------------------------------------------------

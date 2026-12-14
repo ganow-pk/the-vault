@@ -7,6 +7,10 @@ Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it
 
 ## [Unreleased]
 
+### Added
+- PostgreSQL support for Supabase (ADR 0004, #52): the psycopg driver; connections to PostgreSQL are encrypted (`sslmode=require`) unless explicitly overridden; `DATABASE_URL` documented in `.env.example`.
+- The test suite can never touch the real database: test settings ignore `DATABASE_URL`, with tests that prove it. CI runs the unit tests against a throwaway PostgreSQL container.
+
 ## [0.1.1] - 2026-12-14
 
 ### Changed
