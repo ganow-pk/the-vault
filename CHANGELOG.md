@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (see [docs/SDLC.md](docs/SDLC.md#versioning)).
 Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it.
 
+## [0.1.1] - 2026-12-12
+
+### Changed
+- Dark theme on every page: black background, white text, and everything sized at 125%, so the site is comfortable to read. Links, buttons, muted text, field borders and error messages keep WCAG AA contrast on black (#41).
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
