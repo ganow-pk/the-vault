@@ -48,12 +48,22 @@ TICKET (release ticket number), TITLE (milestone theme), MILESTONE (full milesto
   **Expect:** `* [new branch]  release/v{{MINOR}} -> release/v{{MINOR}}`
 
 ## 4. Release PR: `release/v{{MINOR}}` → `main`
-- [ ] 🔘 On the repo page, a yellow banner says *release/v{{MINOR}} had recent pushes*. Click **Compare & pull request**.
+- [ ] 🔘 Open the PR: click **Compare & pull request** on the yellow banner (*release/v{{MINOR}} had recent pushes*). If the banner is gone, use **Pull requests → New pull request**.
   - Set **base: `main`** (⚠️ not `develop`) ← **compare: `release/v{{MINOR}}`**
-  - Title: `Release v{{VERSION}}: {{TITLE}}` · Description: `Refs #{{TICKET}}` plus the milestone's tickets
+  - **Title** (the one-line box at the top):
+    ```
+    Release v{{VERSION}}: {{TITLE}}
+    ```
+  - **Description** (the big box below it; replace the template text):
+    ```
+    Refs #{{TICKET}}
+
+    Release of milestone "{{MILESTONE}}". Tickets: (list them)
+    ```
   - Click **Create pull request**
 - [ ] 🧑 Wait for every check to turn ✅. `release-source` is the one that proves this is a release branch.
 - [ ] 🔘 Click the **▾ arrow** next to the green button → **Create a merge commit** → **Merge pull request** → **Confirm merge**. (⚠️ Not squash: `main` and `develop` must keep the same history.)
+  **Two clicks:** nothing merges until **Confirm merge**. Done when the PR shows a purple **Merged** label.
 
 ## 5. The signed tag
 - [ ] 🧑 Get the merged `main`:
@@ -74,16 +84,26 @@ TICKET (release ticket number), TITLE (milestone theme), MILESTONE (full milesto
   git push origin v{{VERSION}}
   ```
   **Expect:** `* [new tag]  v{{VERSION}} -> v{{VERSION}}`
+  ⚠️ If it says **rejected** or **already exists**, stop and ask: a tag with that name is already on GitHub (usually made by a release page created too early).
 
 ## 6. The GitHub Release page
-- [ ] 🔘 Repo → **Releases** (right-hand side) → **Draft a new release** → **Choose a tag:** `v{{VERSION}}` → Title: `v{{VERSION}}: {{TITLE}}` → paste the `[{{VERSION}}]` section of `CHANGELOG.md` → tick **Set as the latest release** → **Publish release**.
+- [ ] 🧑 Only after step 5's push succeeded. ⚠️ If the tag box below offers **"Create new tag: v{{VERSION}} on publish"**, **stop**: your signed tag isn't on GitHub yet, and GitHub would make its own unsigned tag on the wrong branch. Go back to step 5.
+- [ ] 🔘 Repo → **Releases** (right-hand side) → **Draft a new release** → **Choose a tag:** `v{{VERSION}}` (it should already be listed) → Title: `v{{VERSION}}: {{TITLE}}` → paste the `[{{VERSION}}]` section of `CHANGELOG.md` → tick **Set as the latest release** → **Publish release**.
   *(Or ask 🤖, who adds the ticket list and a signature note.)*
 
 ## 7. Back-merge `main` → `develop`
-- [ ] 🔘 **Pull requests → New pull request** → **base: `develop`** ← **compare: `main`** → **Create pull request**. Title: `Back-merge main into develop after v{{VERSION}}` · Description: `Refs #{{TICKET}}`
+- [ ] 🔘 **Pull requests → New pull request** → **base: `develop`** ← **compare: `main`** → **Create pull request**.
+  - **Title:**
+    ```
+    Back-merge main into develop after v{{VERSION}}
+    ```
+  - **Description:**
+    ```
+    Refs #{{TICKET}}
+    ```
   - If GitHub says **"Can't automatically merge"**, that's a conflict: ask 🤖 (or follow "Back-merge conflicts" in docs/RELEASING.md).
 - [ ] 🧑 Wait for every check to turn ✅.
-- [ ] 🔘 **▾ arrow → Create a merge commit → Merge pull request → Confirm merge**
+- [ ] 🔘 **▾ arrow → Create a merge commit → Merge pull request → Confirm merge**. Done when it shows the purple **Merged** label.
 
 ## 8. Start the next version on `develop`
 - [ ] 🧑 Make the bump branch from the merged `develop`:
@@ -106,7 +126,9 @@ TICKET (release ticket number), TITLE (milestone theme), MILESTONE (full milesto
   git commit -m "Start v{{NEXT_VERSION}} development" -m "Closes #{{TICKET}}"
   git push -u origin feature/{{TICKET}}-bump-{{NEXT_DEV}}
   ```
-- [ ] 🔘 **Compare & pull request** → base **`develop`** → label **`skip-changelog`** → **Create pull request**. When it's ✅, click **Squash and merge**. This closes #{{TICKET}} by itself, because it's a PR into `develop`.
+- [ ] 🔘 Open the PR: **Compare & pull request** on the banner, or **Pull requests → New pull request** with **base `develop`** ← **compare `feature/{{TICKET}}-bump-{{NEXT_DEV}}`**. The title and description (`Closes #{{TICKET}}`) fill themselves in from your commit.
+  - Right-hand sidebar: **Labels → `skip-changelog`** → **Create pull request**
+- [ ] 🔘 When it's ✅: **Squash and merge** → **Confirm squash and merge** (two clicks). Done when it shows the purple **Merged** label; that closes #{{TICKET}} by itself, because it's a PR into `develop`.
 
 ## 9. Close out
 - [ ] 🤖/🔘 Close by hand any ticket from this milestone that's still open (PRs into `main` never auto-close tickets)
@@ -135,3 +157,6 @@ Rebase-merging is switched off, and force-pushing is blocked.
 - **"Verified" on a commit or tag:** it was signed with your SSH key (or with GitHub's key, for merges made on github.com).
 - **`Closes #N`** only closes a ticket when its PR merges into **`develop`**.
 - **A PR is "behind"** after another PR merges first. That's normal: click **Update branch**.
+- **Merging takes two clicks:** the first opens a box to edit the message, and **Confirm …** actually merges. The purple **Merged** label means it worked.
+- **The yellow "Compare & pull request" banner** only shows for a while after a push. **Pull requests → New pull request** always works.
+- **A release page must point at your signed tag.** If GitHub ever offers to *create* the tag, your tag isn't pushed yet.
