@@ -84,3 +84,10 @@ def e2e_vault(e2e_user):
         if box is not garden:
             BoxAccess.objects.create(user=e2e_user, entry=entry)
     return {"vault": vault, "ticked": [recipes, tickets], "hidden": garden}
+
+
+@pytest.fixture
+def e2e_owner(transactional_db, django_user_model):
+    """An owner (superuser) the browser can log in as, for owner-only pages like
+    "Who sees what" (#15). Username "e2e-boss"; the password is E2E_PASSWORD."""
+    return django_user_model.objects.create_superuser(username="e2e-boss", password=E2E_PASSWORD)

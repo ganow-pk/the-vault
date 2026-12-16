@@ -50,3 +50,11 @@ def test_e2e_vault_fixture_is_visible_to_the_live_server(page, e2e_user, e2e_vau
     page.get_by_test_id("login-submit").click()
     response = page.goto(f"/vaults/{e2e_vault['vault'].slug}/")
     assert response.status == 200
+
+
+def test_e2e_owner_can_open_the_owner_page(page, e2e_owner):
+    page.goto("/accounts/login/")
+    page.get_by_label("Username").fill(e2e_owner.username)
+    page.get_by_label("Password").fill(E2E_PASSWORD)
+    page.get_by_test_id("login-submit").click()
+    assert page.goto("/manage/access/").status == 200

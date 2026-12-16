@@ -9,6 +9,7 @@ Every PR into `develop` adds a line under **Unreleased**; a CI check enforces it
 
 ### Added
 - **Vaults and boxes** (#13, ADR 0006): a vault is a door holding a list of boxes (one per subject; one box can sit in many vaults). The owner ticks each box per person; people see only vaults with a ticked box, and only their ticked boxes. Hidden vaults and boxes answer with the same 404 as missing ones. Managed in the admin for now.
+- **Who sees what** (#15): an owner-only page to tick and un-tick boxes for each person, grouped by vault, with "Tick all" per vault. Changes take effect on the person's next click. Everyone else gets Not Found. Owners get a "Who sees what" link in the header, and saving shows a confirmation message.
 - `manage.py load_vaults <file>`: loads vaults and boxes from a JSON file (the real list is kept privately). Safe to re-run; never deletes anything or touches ticks.
 
 ### Changed

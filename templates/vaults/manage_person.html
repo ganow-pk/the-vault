@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ person.get_username }} · Who sees what · The Vault{% endblock %}
+{% block content %}
+<p><a href="{% url 'manage:people' %}">← Who sees what</a></p>
+<h1>What <span data-test="person-name">{{ person.get_username }}</span> can see</h1>
+<form method="post" data-test="access-form">
+  {% csrf_token %}
+  {% for vault in vaults %}
+  <fieldset class="vault-ticks">
+    <legend>{{ vault.name }} vault</legend>
+    {% for entry in vault.entries.all %}
+    <label class="tick">
+      <input type="checkbox" name="entry" value="{{ entry.pk }}"{% if entry.pk in ticked %} checked{% endif %}>
+      {{ entry.box.name }}{% if entry.box.sensitive %} <span class="muted">(sensitive)</span>{% endif %}
+    </label>
+    {% empty %}
+    <p class="muted">No boxes in this vault yet.</p>
+    {% endfor %}
+    {% if vault.entries.all %}
+    <button type="submit" name="tick_all" value="{{ vault.pk }}" class="link-button">Tick all in {{ vault.name }}</button>
+    {% endif %}
+  </fieldset>
+  {% empty %}
+  <p>No vaults yet.</p>
+  {% endfor %}
+  <button type="submit" name="save" class="button" data-test="save-access">Save</button>
+</form>
+{% endblock %}

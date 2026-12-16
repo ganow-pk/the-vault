@@ -18,6 +18,12 @@ def is_owner(user) -> bool:
     return bool(user.is_authenticated and user.is_superuser)
 
 
+def require_owner(user) -> None:
+    """Owner-only pages answer everyone else with 404, so they don't reveal they exist."""
+    if not is_owner(user):
+        raise Http404("Not found.")
+
+
 def visible_vaults(user) -> QuerySet[Vault]:
     if is_owner(user):
         return Vault.objects.all()
