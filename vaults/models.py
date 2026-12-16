@@ -1,7 +1,7 @@
 """Vaults and boxes (ADR 0006).
 
 - A **Box** is one subject (Cooking, Work tickets, ...). Its *kind* decides what the page shows.
-- A **Vault** is a door (Mom, Portfolio, ...) holding a *list* of boxes: one box can sit in
+- A **Vault** is a door (e.g. Family, Office) holding a *list* of boxes: one box can sit in
   many vaults, and editing it once updates it everywhere.
 - **BoxAccess** is the owner's tick: this person may open this box *in this vault*.
   A person's vault door appears once at least one box in it is ticked for them.

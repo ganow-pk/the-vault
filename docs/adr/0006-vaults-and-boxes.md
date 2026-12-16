@@ -6,7 +6,7 @@
 - **Supersedes:** the *per-vault read-only guest* part of [ADR 0002](0002-invite-only-deny-by-default.md). Deny by default and invite-only still stand.
 
 ## Context
-The decision log approved on 2026-12-12 merged two ideas: a **vault** is a person's door (e.g. Mom, Portfolio, Friends, Work), and inside it are **boxes**, one content area per subject (Cooking, Work tickets, Testing portfolio...). The same box can belong to several doors (Mom's and Friends' both hold Cooking), and its content must be one thing, not copies. The owner decides who sees what. Some boxes are **sensitive** and will ask for an emailed code on every visit (#53).
+The decision log approved on 2026-12-12 merged two ideas: a **vault** is a door (made-up examples: Family, Office), and inside it are **boxes**, one content area per subject (e.g. Recipes, Garden, Secrets). The same box can belong to several doors (Family's and Office's can both hold Recipes), and its content must be one thing, not copies. The owner decides who sees what. Some boxes are **sensitive** and will ask for an emailed code on every visit (#53).
 
 ## Decision
 - **Box:** a subject, with a *kind* (tickets, portfolio, projects, cooking, collection) that decides what its page shows, and a *sensitive* flag.
