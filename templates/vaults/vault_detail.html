@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ vault.name }} · The Vault{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">← All vaults</a></p>
+<h1 data-test="vault-name">{{ vault.name }}</h1>
+{% if vault.description %}<p class="muted">{{ vault.description }}</p>{% endif %}
+<div class="cards">
+  {% for entry in entries %}
+  <article class="card" data-test="box-card">
+    <h2><a href="{% url 'vaults:box' vault.slug entry.box.slug %}">{{ entry.box.name }}</a></h2>
+    <p class="muted">{{ entry.box.get_kind_display }}{% if entry.box.sensitive %} · sensitive{% endif %}</p>
+  </article>
+  {% empty %}
+  <p data-test="no-boxes">There's nothing in this vault for you yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

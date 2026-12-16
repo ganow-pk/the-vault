@@ -4,27 +4,11 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from vaults.access import visible_vaults
+
 # Every view needs a logged-in user (LoginRequiredMiddleware) unless it is marked
 # @login_not_required here. Public views are listed and justified in
 # tests/test_access_control.py; adding one without updating that list fails CI.
-
-VAULTS = [
-    {
-        "name": "Portfolio",
-        "blurb": "Work I'm proud of, for recruiters I invite.",
-        "eta": "v0.5",
-    },
-    {
-        "name": "Cooking",
-        "blurb": "Recipes, tweaks, and a log of every time I cook them.",
-        "eta": "v0.8",
-    },
-    {
-        "name": "Projects",
-        "blurb": "Projects with a definition of done, so they get finished.",
-        "eta": "v0.7",
-    },
-]
 
 
 @login_not_required
@@ -36,8 +20,8 @@ def landing(request):
 
 @require_GET
 def dashboard(request):
-    """The signed-in home page: one card per vault."""
-    return render(request, "core/dashboard.html", {"vaults": VAULTS})
+    """The signed-in home page: one door per vault this person may open."""
+    return render(request, "core/dashboard.html", {"vaults": visible_vaults(request.user)})
 
 
 @login_not_required

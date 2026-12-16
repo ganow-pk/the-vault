@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ box.name }} · {{ vault.name }} · The Vault{% endblock %}
+{% block content %}
+<p><a href="{% url 'vaults:vault' vault.slug %}">← {{ vault.name }}</a></p>
+<h1 data-test="box-name">{{ box.name }}</h1>
+<p class="muted" data-test="box-kind">{{ box.get_kind_display }}{% if box.sensitive %} · sensitive: it will ask for an emailed code on every visit{% endif %}</p>
+{% if box.description %}<p>{{ box.description }}</p>{% endif %}
+<p data-test="coming-in">This box opens in {{ coming_in }}.</p>
+{% endblock %}

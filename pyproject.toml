@@ -27,7 +27,7 @@ markers = ["e2e: browser tests against a live server (tests/e2e, run with script
 
 [tool.coverage.run]
 branch = true
-source = ["config", "accounts", "core"]
+source = ["config", "accounts", "core", "vaults"]
 omit = ["*/migrations/*", "config/asgi.py", "config/wsgi.py"]
 
 [tool.bandit]

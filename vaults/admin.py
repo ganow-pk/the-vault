@@ -1,0 +1,47 @@
+from django.contrib import admin
+
+from vaults.models import Box, BoxAccess, Vault, VaultBox
+
+
+class VaultBoxInline(admin.TabularInline):
+    model = VaultBox
+    extra = 1
+    autocomplete_fields = ["box"]
+
+
+@admin.register(Vault)
+class VaultAdmin(admin.ModelAdmin):
+    list_display = ["name", "slug"]
+    prepopulated_fields = {"slug": ["name"]}
+    search_fields = ["name"]
+    inlines = [VaultBoxInline]
+
+
+@admin.register(Box)
+class BoxAdmin(admin.ModelAdmin):
+    list_display = ["name", "kind", "sensitive"]
+    list_filter = ["kind", "sensitive"]
+    prepopulated_fields = {"slug": ["name"]}
+    search_fields = ["name"]
+
+
+@admin.register(VaultBox)
+class VaultBoxAdmin(admin.ModelAdmin):
+    list_display = ["vault", "box", "position"]
+    list_filter = ["vault"]
+    search_fields = ["vault__name", "box__name"]
+
+
+@admin.register(BoxAccess)
+class BoxAccessAdmin(admin.ModelAdmin):
+    """Ticking a box for a person. A friendlier grant/revoke page comes in #15."""
+
+    list_display = ["user", "entry", "granted_by", "granted_at"]
+    list_filter = ["entry__vault"]
+    autocomplete_fields = ["entry"]
+    readonly_fields = ["granted_by", "granted_at"]
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.granted_by = request.user
+        super().save_model(request, obj, form, change)
