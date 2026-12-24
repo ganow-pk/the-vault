@@ -18,3 +18,7 @@ updates:
       interval: weekly
       day: monday
     labels: [dependencies, "area: ci", skip-changelog]
+    groups:
+      # CodeQL's init and analyze steps must run the same version, or the scan fails.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
