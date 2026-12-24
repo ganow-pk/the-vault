@@ -1,5 +1,6 @@
 name: Chore / tech or security task
 description: Infrastructure, CI, hardening, docs, or upgrade work with no new user-facing feature
+title: "VAU-### - "
 labels: ["type: chore"]
 body:
   - type: textarea

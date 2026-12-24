@@ -1,5 +1,6 @@
 name: Feature / user story
 description: Something new the site should do
+title: "VAU-### - "
 labels: ["type: feature"]
 body:
   - type: textarea
