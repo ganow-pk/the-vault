@@ -11,7 +11,7 @@ from django.http import Http404
 from django.urls import reverse
 
 from vaults import access
-from vaults.models import Box, BoxAccess, Vault, VaultBox
+from vaults.models import Box, BoxAccess, Vault, VaultAccess, VaultBox
 
 pytestmark = pytest.mark.django_db
 
@@ -19,7 +19,8 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def world(django_user_model, password):
     """Family = [Recipes, Garden], Office = [Secrets (sensitive), Recipes].
-    Alice has one tick: Recipes in Family. Bob has none. Owner is a superuser."""
+    Alice may see the Family vault and open Recipes in it. Bob has no ticks.
+    Owner is a superuser."""
     recipes = Box.objects.create(name="Recipes", slug="recipes", kind="cooking")
     garden = Box.objects.create(name="Garden", slug="garden", kind="collection")
     secrets = Box.objects.create(name="Secrets", slug="secrets", kind="tickets", sensitive=True)
@@ -32,6 +33,7 @@ def world(django_user_model, password):
     alice = django_user_model.objects.create_user(username="alice", password=password)
     bob = django_user_model.objects.create_user(username="bob", password=password)
     owner = django_user_model.objects.create_superuser(username="owner", password=password)
+    VaultAccess.objects.create(user=alice, vault=family, granted_by=owner)
     BoxAccess.objects.create(user=alice, entry=fam_recipes, granted_by=owner)
     return {
         "alice": alice,
@@ -57,11 +59,31 @@ def test_owner_sees_every_vault_and_box(world):
     assert [e.box.name for e in entries] == ["Secrets", "Recipes"]
 
 
-def test_a_person_sees_only_vaults_with_a_ticked_box_and_only_ticked_boxes(world):
+def test_a_person_sees_only_ticked_vaults_and_only_ticked_boxes(world):
     assert names(access.visible_vaults(world["alice"])) == ["Family"]
     assert [e.box.name for e in access.visible_entries(world["alice"], world["family"])] == [
         "Recipes"
     ]
+
+
+def test_a_vault_tick_alone_shows_the_door_with_nothing_inside(world, client, password):
+    VaultAccess.objects.create(user=world["bob"], vault=world["office"])
+    assert names(access.visible_vaults(world["bob"])) == ["Office"]
+    assert list(access.visible_entries(world["bob"], world["office"])) == []
+    login(client, world["bob"], password)
+    page = client.get(reverse("vaults:vault", args=["office"])).content.decode()
+    assert 'data-test="no-boxes"' in page
+    assert client.get(reverse("vaults:box", args=["office", "secrets"])).status_code == 404
+
+
+def test_a_box_tick_without_its_vault_tick_opens_nothing(world):
+    """Two ticks are needed: a box tick on its own (e.g. made in the admin) shows nothing."""
+    in_office = VaultBox.objects.get(vault=world["office"], box__slug="secrets")
+    BoxAccess.objects.create(user=world["bob"], entry=in_office)
+    assert list(access.visible_vaults(world["bob"])) == []
+    assert list(access.visible_entries(world["bob"], world["office"])) == []
+    with pytest.raises(Http404):
+        access.get_entry_or_404(world["bob"], "office", "secrets")
 
 
 def test_no_ticks_means_no_vaults(world):
@@ -223,8 +245,10 @@ def test_load_vaults_never_touches_ticks(tmp_path, django_user_model, password):
     call_command("load_vaults", path, verbosity=0)
     alice = django_user_model.objects.create_user(username="alice", password=password)
     BoxAccess.objects.create(user=alice, entry=VaultBox.objects.get(vault__name="Family"))
+    VaultAccess.objects.create(user=alice, vault=Vault.objects.get(name="Family"))
     call_command("load_vaults", path, verbosity=0)
     assert BoxAccess.objects.filter(user=alice).count() == 1
+    assert VaultAccess.objects.filter(user=alice).count() == 1
 
 
 def test_load_vaults_rejects_an_unknown_kind(tmp_path):
@@ -253,7 +277,7 @@ def test_load_vaults_explains_an_unreadable_file(tmp_path):
         call_command("load_vaults", str(tmp_path / "missing.json"), verbosity=0)
 
 
-# --- the admin (how the owner ticks a box until #15's page exists) ---------------------
+# --- the admin (a back door for the owner; the normal way is #15's page) ----------------
 
 
 def test_ticking_a_box_in_the_admin_records_who_ticked_it(client, world, password):

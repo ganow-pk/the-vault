@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Who sees what · The Vault{% endblock %}
+{% block content %}
+<h1>Who sees what</h1>
+{% if not people %}
+<p data-test="no-people">No people yet. They arrive with invites (v0.5).</p>
+{% elif not vaults %}
+<p data-test="no-vaults-yet">No vaults yet.</p>
+{% else %}
+<p class="muted">Tick a vault to let that person see its door. Click a name to choose the boxes they can open inside (clicking a name also saves). Owners see everything, so they aren't listed.</p>
+<form method="post" data-test="access-form">
+  {% csrf_token %}
+  {% if person %}<input type="hidden" name="user" value="{{ person.pk }}">{% endif %}
+  <div class="grid-scroll">
+    <table class="access-grid" data-test="vault-grid">
+      <thead>
+        <tr><td class="label-col"></td><th scope="colgroup" colspan="{{ vaults|length }}" class="group-label">VAULTS</th></tr>
+        <tr>
+          <th scope="col" class="label-col group-label">USERS</th>
+          {% for vault in vaults %}<th scope="col" data-test="vault-column">{{ vault.name }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr data-test="user-row">
+          <th scope="row" class="label-col"><button type="submit" name="open" value="{{ row.person.pk }}" class="link-button" data-test="user-name"{% if row.selected %} aria-current="true"{% endif %}>{{ row.person.get_username }}</button></th>
+          {% for cell in row.cells %}
+          <td><input type="checkbox" name="vault" value="{{ cell.value }}" aria-label="{{ row.person.get_username }} may see the {{ cell.vault.name }} vault"{% if cell.checked %} checked{% endif %}></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if person %}
+  <h2 class="group-label" data-test="boxes-heading">BOXES</h2>
+  {% for section in sections %}
+  <div class="grid-scroll">
+    <table class="access-grid" data-test="box-section">
+      <thead>
+        <tr><th scope="col" class="label-col" data-test="box-section-name">{{ person.get_username }} : {{ section.vault.name }}</th><th scope="col">Permission</th></tr>
+      </thead>
+      <tbody>
+        {% for row in section.rows %}
+        <tr data-test="box-row">
+          <th scope="row" class="label-col">{{ row.entry.box.name }}{% if row.entry.box.sensitive %} <span class="muted">(sensitive)</span>{% endif %}</th>
+          <td><input type="checkbox" name="box" value="{{ row.value }}" aria-label="{{ person.get_username }} may open {{ row.entry.box.name }} in {{ section.vault.name }}"{% if row.checked %} checked{% endif %}></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" class="muted">No boxes in this vault yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% empty %}
+  <p class="muted" data-test="no-vault-ticks">{{ person.get_username }} can't see any vaults yet. Tick a vault above, then Save.</p>
+  {% endfor %}
+  {% else %}
+  <p class="muted" data-test="pick-a-user">Click a name to choose which boxes that person can open.</p>
+  {% endif %}
+  <button type="submit" name="save" class="button" data-test="save-access">Save</button>
+</form>
+{% endif %}
+{% endblock %}

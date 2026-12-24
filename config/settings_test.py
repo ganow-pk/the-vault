@@ -32,3 +32,10 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ["DJANGO_DATABASE_SSLMODE"] = os.environ.get("DJANGO_TEST_DATABASE_SSLMODE", "require")
 
 from config.settings import *  # noqa: E402,F403
+
+# Tests never send real email, even though a developer's .env may hold a real sending key:
+# every mailer is the in-memory outbox (no OPTIONS, so no key). Django's test runner does the
+# same; this makes it true for anything that reads settings outside the runner as well.
+# tests/test_email.py proves it.
+LOCMEM_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+MAILERS = {alias: {"BACKEND": LOCMEM_BACKEND} for alias in MAILERS}  # noqa: F405
