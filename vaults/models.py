@@ -95,3 +95,31 @@ class BoxAccess(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.entry}"
+
+
+class VaultAccess(models.Model):
+    """The first tick: `user` may see the `vault` door. Each box inside needs its own tick
+    (BoxAccess), and a box opens only when both are ticked."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="vault_access"
+    )
+    vault = models.ForeignKey(Vault, on_delete=models.CASCADE, related_name="access")
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    granted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "vault"], name="one_vault_tick_per_person")
+        ]
+        verbose_name = "vault access"
+        verbose_name_plural = "vault access"
+
+    def __str__(self):
+        return f"{self.user} → {self.vault}"

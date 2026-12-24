@@ -2,8 +2,8 @@
 
 Rules:
 - The owner (a superuser) sees every vault and every box.
-- Anyone else sees a vault only if at least one box in it is ticked for them, and inside
-  it only their ticked boxes.
+- Anyone else needs two ticks (#15): a vault tick to see the vault's door, and a box tick
+  to open each box inside it. A box opens only when its vault AND the box are both ticked.
 - Anything a person may not see raises Http404, exactly like something that doesn't
   exist, so nobody can tell a hidden vault or box is there.
 """
@@ -29,7 +29,7 @@ def visible_vaults(user) -> QuerySet[Vault]:
         return Vault.objects.all()
     if not user.is_authenticated:
         return Vault.objects.none()
-    return Vault.objects.filter(entries__access__user=user).distinct()
+    return Vault.objects.filter(access__user=user)
 
 
 def visible_entries(user, vault: Vault) -> QuerySet[VaultBox]:
@@ -38,7 +38,7 @@ def visible_entries(user, vault: Vault) -> QuerySet[VaultBox]:
         return entries
     if not user.is_authenticated:
         return entries.none()
-    return entries.filter(access__user=user)
+    return entries.filter(access__user=user, vault__access__user=user)
 
 
 def get_vault_or_404(user, vault_slug: str) -> Vault:

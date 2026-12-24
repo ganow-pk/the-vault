@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from vaults.models import Box, BoxAccess, Vault, VaultBox
+from vaults.models import Box, BoxAccess, Vault, VaultAccess, VaultBox
 
 
 class VaultBoxInline(admin.TabularInline):
@@ -34,11 +34,25 @@ class VaultBoxAdmin(admin.ModelAdmin):
 
 @admin.register(BoxAccess)
 class BoxAccessAdmin(admin.ModelAdmin):
-    """Ticking a box for a person. A friendlier grant/revoke page comes in #15."""
+    """A box tick. The owner normally uses the "Who sees what" page (#15) instead."""
 
     list_display = ["user", "entry", "granted_by", "granted_at"]
     list_filter = ["entry__vault"]
     autocomplete_fields = ["entry"]
+    readonly_fields = ["granted_by", "granted_at"]
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.granted_by = request.user
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(VaultAccess)
+class VaultAccessAdmin(admin.ModelAdmin):
+    """A vault tick. The owner normally uses the "Who sees what" page (#15) instead."""
+
+    list_display = ["user", "vault", "granted_by", "granted_at"]
+    list_filter = ["vault"]
     readonly_fields = ["granted_by", "granted_at"]
 
     def save_model(self, request, obj, form, change):

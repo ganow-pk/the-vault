@@ -13,7 +13,7 @@
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'dashboard' %}">Dashboard</a>
-        {% if user.is_superuser %}<a href="{% url 'manage:people' %}" data-test="who-sees-what-link">Who sees what</a>{% endif %}
+        {% if user.is_superuser %}<a href="{% url 'manage:grid' %}" data-test="who-sees-what-link">Who sees what</a>{% endif %}
         <form method="post" action="{% url 'logout' %}" class="inline">
           {% csrf_token %}
           <button type="submit" class="link-button">Log out</button>
