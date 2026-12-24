@@ -63,7 +63,8 @@ def e2e_user(transactional_db, django_user_model):
 
 @pytest.fixture
 def e2e_vault(e2e_user):
-    """A made-up vault for browser tests (#13): three boxes, two of them ticked for e2e_user.
+    """A made-up vault for browser tests (#13): e2e_user may see the vault, and two of its
+    three boxes are ticked for them.
 
     Returns a dict with the vault and the three boxes, so tests can build URLs and
     expected names from it:
@@ -71,9 +72,10 @@ def e2e_vault(e2e_user):
       e2e_vault["ticked"]         [Box "Test recipes", Box "Test tickets" (sensitive)]
       e2e_vault["hidden"]         Box "Test garden": in the vault but NOT ticked
     """
-    from vaults.models import Box, BoxAccess, Vault, VaultBox
+    from vaults.models import Box, BoxAccess, Vault, VaultAccess, VaultBox
 
     vault = Vault.objects.create(name="Test vault", slug="test-vault")
+    VaultAccess.objects.create(user=e2e_user, vault=vault)
     recipes = Box.objects.create(name="Test recipes", slug="test-recipes", kind="cooking")
     tickets = Box.objects.create(
         name="Test tickets", slug="test-tickets", kind="tickets", sensitive=True
@@ -84,3 +86,17 @@ def e2e_vault(e2e_user):
         if box is not garden:
             BoxAccess.objects.create(user=e2e_user, entry=entry)
     return {"vault": vault, "ticked": [recipes, tickets], "hidden": garden}
+
+
+@pytest.fixture
+def e2e_owner(transactional_db, django_user_model):
+    """An owner (superuser) the browser can log in as, for owner-only pages like
+    "Who sees what" (#15). Username "e2e-boss"; the password is E2E_PASSWORD."""
+    return django_user_model.objects.create_superuser(username="e2e-boss", password=E2E_PASSWORD)
+
+
+@pytest.fixture
+def e2e_teen(transactional_db, django_user_model):
+    """A made-up person with NO ticks yet, for the "Who sees what" tests (#15).
+    Username "e2e-teen"; the password is E2E_PASSWORD."""
+    return django_user_model.objects.create_user(username="e2e-teen", password=E2E_PASSWORD)
