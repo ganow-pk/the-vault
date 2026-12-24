@@ -8,7 +8,7 @@
 - **Cooking**: recipes, the changes I make, and a log of every time I cook them.
 - **Collections** later: Plants, Yarn, Dogs, Kitties, AI collection, Supplies.
 
-One box can sit in many vaults (Mom's vault and Friends' both hold Cooking). I grant access **box by box**, and **sensitive** boxes ask for an emailed code on every visit, even after login. The data lives in **Supabase** (PostgreSQL + Storage) and Django builds the pages ([ADR 0004](docs/adr/0004-django-on-supabase.md)).
+One box can sit in many vaults (for example, a Family vault and an Office vault can both hold Recipes). I grant access **box by box**, and **sensitive** boxes ask for an emailed code on every visit, even after login. The data lives in **Supabase** (PostgreSQL + Storage) and Django builds the pages ([ADR 0004](docs/adr/0004-django-on-supabase.md)).
 
 The site is also the portfolio piece: every change goes through a ticket, a PR, automated quality and security gates, and a signed, versioned release. See [docs/SDLC.md](docs/SDLC.md).
 

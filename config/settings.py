@@ -163,6 +163,44 @@ SILENCED_SYSTEM_CHECKS = ["security.W021"]
 # control by itself (login + MFA are); it only cuts down automated scanning noise.
 ADMIN_URL = env.str("DJANGO_ADMIN_URL", default="admin/")
 
+# --- Email (ADR 0008, #54) ---------------------------------------------------
+# Sent by Django over SMTP through Resend, as no-reply@mail.pkganow.com (SPF, DKIM and
+# DMARC are set on that domain). Uses Django 6.1's MAILERS (the EMAIL_* settings are
+# deprecated). DJANGO_EMAIL picks where the site's own mail goes:
+#   smtp     real sending: the default when DEBUG is off (production)
+#   console  printed in the terminal: the default when DEBUG is on (a developer's Mac)
+# The tests switch every mailer to the in-memory outbox (config/settings_test.py).
+RESEND_SMTP = {
+    "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+    "OPTIONS": {
+        "host": env.str("DJANGO_EMAIL_HOST", default="smtp.resend.com"),
+        "port": env.int("DJANGO_EMAIL_PORT", default=465),
+        "use_ssl": True,  # implicit TLS on 465: encrypted from the first byte
+        "username": "resend",
+        # A sending-only Resend API key. It only ever lives in .env or the host's secret
+        # store; `manage.py check --deploy` fails when it's missing (core/email_checks.py).
+        "password": env.str("EMAIL_HOST_PASSWORD", default=""),
+        "timeout": 10,  # seconds: a slow mail service must not hang a page
+    },
+}
+SITE_MAILERS = {
+    "smtp": RESEND_SMTP,
+    "console": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
+}
+EMAIL_MODE = env.str("DJANGO_EMAIL", default="console" if DEBUG else "smtp")
+if EMAIL_MODE not in SITE_MAILERS:
+    raise ImproperlyConfigured(
+        f"DJANGO_EMAIL must be one of: {', '.join(SITE_MAILERS)} (got {EMAIL_MODE!r})."
+    )
+MAILERS = {
+    "default": SITE_MAILERS[EMAIL_MODE],  # everything the site sends (codes, invites)
+    "resend": RESEND_SMTP,  # always real: only for `manage.py send_test_email`
+}
+DEFAULT_FROM_EMAIL = env.str(
+    "DJANGO_DEFAULT_FROM_EMAIL", default="The Vault <no-reply@mail.pkganow.com>"
+)
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
 # --- Internationalisation and static files ---------------------------------
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = env.str("DJANGO_TIME_ZONE", default="America/Denver")

@@ -1,7 +1,7 @@
 """Vaults and boxes (ADR 0006).
 
 - A **Box** is one subject (Cooking, Work tickets, ...). Its *kind* decides what the page shows.
-- A **Vault** is a door (Mom, Portfolio, ...) holding a *list* of boxes: one box can sit in
+- A **Vault** is a door (e.g. Family, Office) holding a *list* of boxes: one box can sit in
   many vaults, and editing it once updates it everywhere.
 - **BoxAccess** is the owner's tick: this person may open this box *in this vault*.
   A person's vault door appears once at least one box in it is ticked for them.
@@ -95,3 +95,31 @@ class BoxAccess(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.entry}"
+
+
+class VaultAccess(models.Model):
+    """The first tick: `user` may see the `vault` door. Each box inside needs its own tick
+    (BoxAccess), and a box opens only when both are ticked."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="vault_access"
+    )
+    vault = models.ForeignKey(Vault, on_delete=models.CASCADE, related_name="access")
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    granted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "vault"], name="one_vault_tick_per_person")
+        ]
+        verbose_name = "vault access"
+        verbose_name_plural = "vault access"
+
+    def __str__(self):
+        return f"{self.user} → {self.vault}"

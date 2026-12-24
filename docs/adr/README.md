@@ -12,3 +12,4 @@ New ADRs copy [0000-template.md](0000-template.md) and take the next number. An 
 | 0005 | Kanban board for the Tickets box: own tickets, free movement with every move logged, drag-and-drop with a no-JS fallback | Planned (#44) |
 | [0006](0006-vaults-and-boxes.md) | Vaults and boxes: a person's door holding boxes, opened box by box; hidden looks like missing (supersedes the per-vault part of 0002) | Accepted |
 | 0007 | Where Django runs in production (app host) | Planned (#27) |
+| [0008](0008-email-through-resend.md) | Email through Resend over SMTP, from no-reply@mail.pkganow.com with DMARC reject; Django 6.1 MAILERS | Accepted |
