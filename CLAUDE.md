@@ -30,6 +30,8 @@ scripts/check.sh                     # every CI gate, locally: ruff, pytest+cove
 
 Practice database (PK's local playground, never Supabase): `scripts/practice.sh <manage.py command>`, e.g. `scripts/practice.sh runserver`.
 
+Secrets go into `.env` with `scripts/set_secret.sh <NAME>` (hidden input; never paste a secret into chat or a command line). Email (ADR 0008): `manage.py send_test_email <address>` sends one real email; everything else on a developer's Mac prints to the terminal.
+
 ## Layout
 ```
 config/         settings (env-driven, safe defaults), urls, version (__init__.py)
