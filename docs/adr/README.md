@@ -13,3 +13,4 @@ New ADRs copy [0000-template.md](0000-template.md) and take the next number. An 
 | [0006](0006-vaults-and-boxes.md) | Vaults and boxes: a person's door holding boxes, opened box by box; hidden looks like missing (supersedes the per-vault part of 0002) | Accepted |
 | 0007 | Where Django runs in production (app host) | Planned (#27) |
 | [0008](0008-email-through-resend.md) | Email through Resend over SMTP, from no-reply@mail.pkganow.com with DMARC reject; Django 6.1 MAILERS | Accepted |
+| [0009](0009-sensitive-box-codes.md) | Sensitive boxes: an emailed code on every visit, asked for by a button, 3 wrong tries lock the box, open until 30 minutes idle (8 h cap) | Accepted |
