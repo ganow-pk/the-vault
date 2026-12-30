@@ -182,7 +182,7 @@ def test_box_page_opens_for_a_ticked_box(client, world, password):
 def test_sensitive_boxes_are_labelled(client, world, password):
     login(client, world["owner"], password)
     page = client.get(reverse("vaults:box", args=["office", "secrets"])).content.decode()
-    assert "emailed code" in page
+    assert "a code sent to your email" in page
 
 
 def test_vault_pages_need_a_login(client, world):

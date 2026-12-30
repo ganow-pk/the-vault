@@ -56,9 +56,12 @@ def e2e_user(transactional_db, django_user_model):
     transactional_db (not db) so the row is committed and the live server's own
     thread can see it. pytest-django also switches to transactional mode by itself
     whenever live_server is in use; naming it here keeps the intent visible.
-    Returns the user; the password is E2E_PASSWORD.
+    Returns the user; the password is E2E_PASSWORD. Codes for sensitive boxes (#53) go to
+    a made-up address; read them with `emailed_code`.
     """
-    return django_user_model.objects.create_user(username="e2e-owner", password=E2E_PASSWORD)
+    return django_user_model.objects.create_user(
+        username="e2e-owner", password=E2E_PASSWORD, email="e2e-owner@example.test"
+    )
 
 
 @pytest.fixture
@@ -86,6 +89,26 @@ def e2e_vault(e2e_user):
         if box is not garden:
             BoxAccess.objects.create(user=e2e_user, entry=entry)
     return {"vault": vault, "ticked": [recipes, tickets], "hidden": garden}
+
+
+@pytest.fixture
+def emailed_code():
+    """Sensitive boxes (#53): call it to get the 6-digit code from the newest email the site
+    sent, e.g. `code = emailed_code()`. Tests never send real email: the live server runs in
+    this process and puts every email in Django's test outbox, which this reads.
+    Fails clearly if nothing was sent.
+    """
+    import re
+
+    from django.core import mail
+
+    def read() -> str:
+        assert mail.outbox, "The site sent no email (did you press 'Send me a code'?)"
+        found = re.search(r"Your code is (\d{6})", mail.outbox[-1].body)
+        assert found, "The newest email has no code in it"
+        return found.group(1)
+
+    return read
 
 
 @pytest.fixture

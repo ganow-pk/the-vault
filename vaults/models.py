@@ -123,3 +123,59 @@ class VaultAccess(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.vault}"
+
+
+# --- Sensitive-box codes (#53, threat model T-20/T-24) ---------------------------------
+# Keyed on the Box itself, not on "the box in this vault": one code unlocks the box wherever
+# it's opened (decision A, 2026-12-30), and the planned "separate boxes" change needs no
+# change here. The rules live in vaults/codes.py.
+
+
+class BoxCode(models.Model):
+    """The one live emailed code for one person and one sensitive box.
+
+    Only a keyed hash of the code is stored. A new code replaces the old one (one row per
+    person per box), and a used or expired code is deleted.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    box = models.ForeignKey(Box, on_delete=models.CASCADE, related_name="+")
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "box"], name="one_live_code_per_person_per_box")
+        ]
+
+    def __str__(self):
+        return f"code for {self.user} → {self.box}"
+
+
+class BoxCodeRequest(models.Model):
+    """One "Send me a code" press, kept for the rate limit (never holds the code)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    box = models.ForeignKey(Box, on_delete=models.CASCADE, related_name="+")
+    requested_at = models.DateTimeField(db_index=True)
+
+    def __str__(self):
+        return f"{self.user} asked for {self.box} at {self.requested_at:%Y-%m-%d %H:%M}"
+
+
+class BoxLock(models.Model):
+    """Wrong tries for one person and one sensitive box. They count across codes (a new code
+    doesn't reset them); the 3rd locks the box for that person for 30 minutes."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    box = models.ForeignKey(Box, on_delete=models.CASCADE, related_name="+")
+    wrong_tries = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "box"], name="one_lock_per_person_per_box")
+        ]
+
+    def __str__(self):
+        return f"{self.user} → {self.box}: {self.wrong_tries} wrong"
