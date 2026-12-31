@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from vaults.models import Box, BoxAccess, Vault, VaultAccess, VaultBox
+from vaults.models import Box, BoxAccess, BoxLock, Vault, VaultAccess, VaultBox
 
 
 class VaultBoxInline(admin.TabularInline):
@@ -59,3 +59,15 @@ class VaultAccessAdmin(admin.ModelAdmin):
         if not change:
             obj.granted_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(BoxLock)
+class BoxLockAdmin(admin.ModelAdmin):
+    """Wrong code tries (#53). The owner can clear a lock here by deleting its row.
+    Codes themselves are never shown in the admin, not even their hashes."""
+
+    list_display = ["user", "box", "wrong_tries", "locked_until"]
+    readonly_fields = ["user", "box", "wrong_tries", "locked_until"]
+
+    def has_add_permission(self, request):
+        return False

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ box.name }} · {{ vault.name }} · The Vault{% endblock %}
+{% block content %}
+<p><a href="{% url 'vaults:vault' vault.slug %}">← {{ vault.name }}</a></p>
+<h1 data-test="box-name">{{ box.name }}</h1>
+<p class="muted" data-test="box-locked">This box is sensitive: it asks for a code sent to your email on every visit.</p>
+{% if locked_until %}
+<p data-test="box-lock-message">This box is locked after 3 wrong codes. Try again after {{ locked_until }}.</p>
+{% else %}
+<form method="post" action="{% url 'vaults:send-code' vault.slug box.slug %}">
+  {% csrf_token %}
+  <button type="submit" data-test="send-code">{% if has_live_code %}Send me a new code{% else %}Send me a code{% endif %}</button>
+</form>
+{% if has_live_code %}
+<form method="post" action="{% url 'vaults:check-code' vault.slug box.slug %}">
+  {% csrf_token %}
+  <label for="code">Code from your email</label>
+  <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required data-test="code-input">
+  <button type="submit" data-test="open-box">Open the box</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}
